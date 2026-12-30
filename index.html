@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Couch Potato">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07050d">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Couch Potato</title>
+<link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="trading.css">
+<script src="d3.min.js"></script>
+<style>.td-main-tabs{align-items:center}.td-install{margin-left:auto;font:inherit;font-size:13px;font-weight:600;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}.td-install:hover{border-color:var(--color-fg-muted)}</style>
+<style>
+#site{padding-top:calc(env(safe-area-inset-top) + 14px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)!important}
+.td-tabs[aria-label="Sections"]{top:calc(-1 * (env(safe-area-inset-top) + 14px))!important;padding-top:env(safe-area-inset-top)!important;margin-top:calc(-1 * env(safe-area-inset-top))!important}
+#ai-fab,#ai-panel,.td-install{display:none!important}
+.td-tabs .td-tab,#cp-asof{flex:0 0 auto}
+#cp-asof{margin-left:auto;font-size:12px;color:var(--color-fg-muted);white-space:nowrap;padding-left:12px}
+#cp-lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 70% at 50% 0%,#140c26 0%,#07050d 55%,#030208 100%);color:#efe6ff;font-family:system-ui,-apple-system,sans-serif}
+#cp-lock[hidden]{display:none}
+#cp-lock form{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#cp-lock img{width:96px;height:96px;border-radius:22px}
+#cp-lock h1{margin:4px 0 0;font:700 24px Georgia,serif}
+#cp-lock p{margin:0;color:#a99bc9;font-size:14px}
+#cp-pass{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid #3a2766;background:#120c22;color:#efe6ff}
+#cp-go{width:100%;font:inherit;font-size:17px;font-weight:700;padding:12px;border:0;border-radius:12px;background:#9466c6;color:#fff;cursor:pointer}
+#cp-go:disabled{opacity:.6}
+#cp-msg{min-height:20px;color:#ff7a8a!important}
+html:not(.cp-open) #site{visibility:hidden}
+</style>
+<script src="lock.js"></script>
+</head>
+<body>
+<div id="cp-lock" hidden>
+  <form id="cp-form" autocomplete="on">
+    <img src="icon-192.png" alt="">
+    <h1>Couch Potato</h1>
+    <p>Enter your password to open your dashboard.</p>
+    <input type="text" name="username" value="couch-potato" autocomplete="username" hidden>
+    <input id="cp-pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+    <button id="cp-go" type="submit">Open</button>
+    <p id="cp-msg" role="alert"></p>
+  </form>
+</div>
+<div id="site">
+<div class="td-wrap">
+  <div class="td-tabs td-main-tabs" role="tablist" aria-label="Sections">
+    <button class="td-tab" role="tab" id="tab-trading" aria-controls="trading" aria-selected="true" data-group="main" data-tab="trading">Trading</button>
+    <button class="td-tab" role="tab" id="tab-roth" aria-controls="roth" aria-selected="false" data-group="main" data-tab="roth">Roth IRA</button>
+    <button class="td-tab" role="tab" id="tab-news" aria-controls="news" aria-selected="false" data-group="main" data-tab="news">News</button>
+    <button class="td-tab" role="tab" id="tab-ai" aria-controls="ai" aria-selected="false" data-group="main" data-tab="ai">AI predictions</button>
+    <button class="td-tab" role="tab" id="tab-couch" aria-controls="couch" aria-selected="false" data-group="main" data-tab="couch">Couch Potato</button>
+    <span id="cp-asof"></span>
+  </div>
+
+  <div class="td-pane" id="trading" role="tabpanel" aria-labelledby="tab-trading">
+  <header id="top">
+    <h1 class="td-title">Trading</h1>
+  </header>
+
+  <div class="td-tabs" role="tablist" aria-label="Trading views">
+    <button class="td-tab" role="tab" id="tab-journal" aria-controls="journal" aria-selected="true" data-group="trading" data-tab="journal">Trade journal</button>
+    <button class="td-tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="false" data-group="trading" data-tab="overview">All time</button>
+  </div>
+
+  <div class="td-pane" id="overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
+  <section id="lucid-lede">
+    <p class="td-lede">Across <b data-draw="l-days">—</b> trading days on Lucid, you're <b data-draw="l-net">—</b> net. <b data-draw="l-rate">—</b> of days closed green, and green days averaged <b data-draw="l-ag">—</b> against <b data-draw="l-ar">—</b> on red days.</p>
+    <p class="td-note">Updates every weekday at 4:00pm Mountain from Lucid's "Daily Wire" emails. Last day in the data: <span data-draw="l-last">—</span>.</p>
+  </section>
+
+  <section id="accounts-now">
+    <h2 class="td-h2">Where your accounts stand</h2>
+    <p class="td-sub">The latest eval and funded account. Cushion is how far the balance sits above Lucid's minimum balance — hit zero and the account is done.</p>
+    <div class="td-grid2" data-draw="current"></div>
+  </section>
+
+  <section id="kpis">
+    <h2 class="td-h2">All-time daily stats</h2>
+    <p class="td-sub">Every day Lucid emailed a snapshot, all accounts combined. Profit factor here is total of green days ÷ total of red days.</p>
+    <div class="td-grid">
+      <div class="td-card"><div class="td-k">Net P&amp;L</div><div class="td-v" data-draw="k-net">—</div><div class="td-n">sum of every day's session P&amp;L</div></div>
+      <div class="td-card"><div class="td-k">Green-day rate</div><div class="td-v" data-draw="k-rate">—</div><div class="td-n"><span data-draw="k-gd">—</span> green · <span data-draw="k-rd">—</span> red</div></div>
+      <div class="td-card"><div class="td-k">Daily profit factor</div><div class="td-v" data-draw="k-pf">—</div><div class="td-n">above 1.0 means green days outweigh red</div></div>
+      <div class="td-card"><div class="td-k">Avg green day / red day</div><div class="td-v"><span data-draw="k-ag">—</span></div><div class="td-n">red days avg <span data-draw="k-ar">—</span></div></div>
+      <div class="td-card"><div class="td-k">Best day</div><div class="td-v" data-draw="k-best">—</div><div class="td-n" data-draw="k-bestd">—</div></div>
+      <div class="td-card"><div class="td-k">Worst day</div><div class="td-v" data-draw="k-worst">—</div><div class="td-n" data-draw="k-worstd">—</div></div>
+    </div>
+  </section>
+
+  <section id="curve">
+    <h2 class="td-h2">Cumulative P&amp;L over time</h2>
+    <p class="td-sub">Line is running total; bars are each day's result. Point at a day for details.</p>
+    <div class="td-chart" data-draw="curve"></div>
+  </section>
+
+  <section id="by-account">
+    <h2 class="td-h2">Every account</h2>
+    <div class="td-scroll">
+      <table class="td-table">
+        <thead><tr><th>Account</th><th>Dates</th><th class="r">Days</th><th class="r">P&amp;L</th><th class="r">Green days</th><th class="r">Last balance</th></tr></thead>
+        <tbody data-draw="accounts"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="recent">
+    <h2 class="td-h2">Last 15 trading days</h2>
+    <div class="td-scroll">
+      <table class="td-table">
+        <thead><tr><th>Date</th><th>Account</th><th class="r">Day P&amp;L</th><th class="r">Balance</th><th class="r">Min balance</th></tr></thead>
+        <tbody data-draw="recent"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="per-trade">
+    <div class="tj-sechead"><h2 class="td-h2">Per-trade stats</h2><button type="button" class="tj-btn tj-btn-ghost" id="tj-open">Open trade journal →</button></div>
+    <p class="td-sub">From the trades you log in the Trade journal, every account combined.</p>
+    <div class="td-grid">
+      <div class="td-card"><div class="td-k">Trades logged</div><div class="td-v" id="pt-n">—</div></div>
+      <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" id="pt-rate">—</div></div>
+      <div class="td-card"><div class="td-k">Profit factor</div><div class="td-v" id="pt-pf">—</div></div>
+      <div class="td-card"><div class="td-k">Avg win</div><div class="td-v" id="pt-aw">—</div></div>
+      <div class="td-card"><div class="td-k">Avg loss</div><div class="td-v" id="pt-al">—</div></div>
+      <div class="td-card"><div class="td-k">Avg trade</div><div class="td-v" id="pt-exp">—</div></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="td-pane" id="journal" role="tabpanel" aria-labelledby="tab-journal">
+    <div class="tj-stage" id="tj-stage">
+
+    <!-- ===== month view ===== -->
+    <div class="tj-month" id="tj-month">
+      <div class="tj-monthbar">
+        <div class="tj-monthnav">
+          <button type="button" class="tj-icon" id="tj-prev" aria-label="Previous month">‹</button>
+          <h2 class="tj-monthname" id="tj-monthname">—</h2>
+          <button type="button" class="tj-icon" id="tj-next" aria-label="Next month">›</button>
+          <button type="button" class="tj-btn tj-btn-ghost tj-today" id="tj-today">Today</button>
+        </div>
+        <div class="tj-monthbar-r">
+          <button type="button" class="tj-btn" id="tj-log-today">+ Log today</button>
+        </div>
+      </div>
+
+      <div class="tj-mlayout">
+      <div class="tj-mleft">
+        <div class="tj-cal" id="tj-cal" role="grid" aria-label="Trading calendar"></div>
+        <p class="td-note tj-calnote">Tap any day to open it. Each dot is a trade — green won, red lost. ✎ means you filled in your pre trade.</p>
+      </div>
+      <div class="tj-mright">
+      <div class="td-grid tj-mstats">
+        <div class="td-card"><div class="td-k">Month P&amp;L</div><div class="td-v" id="tj-k-net">—</div><div class="td-n" id="tj-k-n">—</div></div>
+        <div class="td-card"><div class="td-k">Green days</div><div class="td-v" id="tj-k-days">—</div><div class="td-n" id="tj-k-daysn">—</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" id="tj-k-rate">—</div><div class="td-n" id="tj-k-wl">—</div></div>
+        <div class="td-card"><div class="td-k">Profit factor</div><div class="td-v" id="tj-k-pf">—</div><div class="td-n">wins ÷ losses $</div></div>
+        <div class="td-card"><div class="td-k">Avg win / loss</div><div class="td-v" id="tj-k-aw">—</div><div class="td-n">loss <span id="tj-k-al">—</span> · <span id="tj-k-rr">—</span></div></div>
+        <div class="td-card"><div class="td-k">Avg trade</div><div class="td-v" id="tj-k-exp">—</div><div class="td-n" id="tj-k-ppd">—</div></div>
+      </div>
+
+      <section class="tj-monthchart">
+        <div class="tj-sechead"><h2 class="td-h2">P&amp;L this month</h2></div>
+        <div class="td-chart tj-chart" id="tj-mchart"></div>
+      </section>
+
+      <section id="tj-setups-sec" hidden>
+        <h2 class="td-h2">By setup this month</h2>
+        <div class="td-scroll"><table class="td-table"><thead><tr><th>Setup</th><th class="r">Trades</th><th class="r">Win rate</th><th class="r">Net</th><th class="r">Avg trade</th></tr></thead><tbody id="tj-setups"></tbody></table></div>
+      </section>
+      </div>
+      </div>
+    </div>
+
+    <!-- ===== day view ===== -->
+    <div class="tj-day" id="tj-day" hidden>
+      <div class="tj-daybar">
+        <button type="button" class="tj-btn tj-btn-ghost" id="tj-back">‹ <span id="tj-back-lbl">Calendar</span></button>
+        <div class="tj-daynav">
+          <button type="button" class="tj-icon" id="tj-dprev" aria-label="Previous day">‹</button>
+          <button type="button" class="tj-icon" id="tj-dnext" aria-label="Next day">›</button>
+        </div>
+      </div>
+      <header class="tj-dayhead">
+        <div>
+          <div class="td-k" id="tj-dow">—</div>
+          <h2 class="tj-daytitle" id="tj-daytitle">—</h2>
+        </div>
+        <div class="tj-daynet">
+          <div class="td-v" id="tj-d-net">—</div>
+          <div class="td-n" id="tj-d-sub">—</div>
+        </div>
+      </header>
+
+      <div class="td-grid tj-dstats">
+        <div class="td-card"><div class="td-k">Trades</div><div class="td-v" id="tj-d-n">—</div><div class="td-n" id="tj-d-wl">—</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" id="tj-d-rate">—</div><div class="td-n" id="tj-d-pf">—</div></div>
+        <div class="td-card"><div class="td-k">Best trade</div><div class="td-v" id="tj-d-best">—</div><div class="td-n" id="tj-d-bestn">—</div></div>
+        <div class="td-card"><div class="td-k">Worst trade</div><div class="td-v" id="tj-d-worst">—</div><div class="td-n" id="tj-d-worstn">—</div></div>
+      </div>
+
+      <div class="tj-cols">
+      <section class="td-card tj-pre" id="tj-pre">
+          <div class="tj-sechead"><h2 class="td-h2 tj-pre-h">Pre trade</h2><span class="td-note" id="tj-pre-status" role="status"></span></div>
+          <div class="tj-pre-date"><span>Date:</span> <b id="tj-pre-date">—</b></div>
+          <div class="tj-qs">
+            <label class="tj-q"><span>What liquidity has been swept</span><input data-pf="liquidity" maxlength="300"></label>
+            <div class="tj-q"><span>Is market delivering from it</span><div class="tj-seg" role="group" aria-label="Is market delivering from it" data-pseg="delivering"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+            <div class="tj-q"><span>Is the 4hr making HH or LL</span><div class="tj-seg" role="group" aria-label="4 hour making HH or LL" data-pseg="h4"><button type="button" data-v="HH">HH</button><button type="button" data-v="LL">LL</button></div></div>
+            <div class="tj-q"><span>Is the 5/15 min making HH or LL</span><div class="tj-seg" role="group" aria-label="5 or 15 minute making HH or LL" data-pseg="m515"><button type="button" data-v="HH">HH</button><button type="button" data-v="LL">LL</button></div></div>
+            <label class="tj-q"><span>What daily HRL are we targeting</span><input data-pf="hrl" maxlength="300"></label>
+            <div class="tj-q"><span>Are we bullish or bearish</span><div class="tj-seg" role="group" aria-label="Bullish or bearish" data-pseg="bias"><button type="button" data-v="Bullish">Bullish</button><button type="button" data-v="Bearish">Bearish</button></div></div>
+            <div class="tj-q tj-q-full"><span>Confidence entering a trade</span><div class="tj-seg tj-conf" role="group" aria-label="Confidence from 1 to 10" data-pseg="confidence"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="7">7</button><button type="button" data-v="8">8</button><button type="button" data-v="9">9</button><button type="button" data-v="10">10</button></div></div>
+            <label class="tj-q tj-q-full"><span>Extra notes</span><textarea data-pf="extra" rows="3" maxlength="3000"></textarea></label>
+          </div>
+        </section>
+
+      <section class="td-card tj-recap" id="tj-recap">
+        <div class="tj-sechead"><h2 class="td-h2 tj-recap-h">Trade recap</h2><span class="td-note" id="tj-rc-status" role="status"></span></div>
+        <div class="tj-rtabs" role="tablist" aria-label="Trades this day" id="tj-rtabs"></div>
+        <div id="tj-rc-empty" class="tj-empty" hidden>No trades logged this day. Hit <b>+ Add trade</b> to recap one.</div>
+        <div id="tj-rc-form" class="tj-qs" role="tabpanel" hidden>
+          <div class="tj-q"><span>Where you proud of this trade</span><div class="tj-seg" role="group" aria-label="Proud of this trade" data-rseg="proud"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+          <label class="tj-q"><span>Realized PNL ($)</span><input type="number" step="any" inputmode="decimal" data-rf="pnl" class="tj-pnlin" placeholder="-125 or 240"></label>
+          <label class="tj-q tj-q-full"><span>Confluences used</span><input data-rf="confluences" maxlength="500"></label>
+          <div class="tj-q"><span>Long or short</span><div class="tj-seg" role="group" aria-label="Long or short" data-rseg="side"><button type="button" data-v="Long">Long</button><button type="button" data-v="Short">Short</button></div></div>
+          <label class="tj-q"><span>Where was market delivering from</span><input data-rf="delivering" maxlength="300"></label>
+          <label class="tj-q"><span>TP at</span><input data-rf="tp" maxlength="60" inputmode="decimal"></label>
+          <label class="tj-q"><span>SL at</span><input data-rf="sl" maxlength="60" inputmode="decimal"></label>
+          <label class="tj-q tj-q-full"><span>Explain trade</span><textarea data-rf="explain" rows="5" maxlength="5000"></textarea></label>
+          <div class="tj-q-full tj-rc-foot"><span class="td-note" id="tj-rc-hint"></span><button type="button" class="tj-mini" id="tj-rc-del">Delete this trade</button></div>
+        </div>
+      </section>
+      </div>
+    </div>
+
+    </div>
+  </div>
+  </div>
+
+  <div class="td-pane" id="roth" role="tabpanel" aria-labelledby="tab-roth" hidden>
+  <header id="roth-top">
+    <h1 class="td-title">Roth IRA</h1>
+  </header>
+
+  <div class="td-tabs" role="tablist" aria-label="Roth IRA views">
+    <button class="td-tab" role="tab" id="tab-rothnow" aria-controls="rothnow" aria-selected="true" data-group="roth" data-tab="rothnow">Your accounts</button>
+    <button class="td-tab" role="tab" id="tab-proj" aria-controls="proj" aria-selected="false" data-group="roth" data-tab="proj">Projection to 80</button>
+  </div>
+
+  <div class="td-pane" id="rothnow" role="tabpanel" aria-labelledby="tab-rothnow">
+    <section id="roth-head">
+      <p class="td-lede">Your Fidelity Roth IRAs are worth <b data-draw="r-total">—</b> together. Your investments are <b data-draw="r-gain">—</b> on what you paid for them, and <b data-draw="r-c30">—</b> went in as new contributions over the last 30 days.</p>
+      <p class="td-note">From Fidelity as of <span data-draw="r-asof">—</span>. Fidelity logs you out, so this updates when you ask Claude to "update my Roth" while you're signed in.</p>
+    </section>
+
+    <section id="roth-tiles">
+      <div class="td-grid">
+        <div class="td-card"><div class="td-k">Total value</div><div class="td-v" data-draw="r-k-value">—</div><div class="td-n">both Roth IRAs, cash included</div></div>
+        <div class="td-card"><div class="td-k">Gain on investments</div><div class="td-v" data-draw="r-k-gain">—</div><div class="td-n"><span data-draw="r-k-gpct">—</span> on what you paid</div></div>
+        <div class="td-card"><div class="td-k">Invested</div><div class="td-v" data-draw="r-k-inv">—</div><div class="td-n"><span data-draw="r-k-cash">—</span> still in cash</div></div>
+        <div class="td-card"><div class="td-k">Contributed, last 30 days</div><div class="td-v" data-draw="r-k-c30">—</div><div class="td-n"><span data-draw="r-k-cn">—</span> deposits</div></div>
+      </div>
+    </section>
+
+    <section id="roth-accounts">
+      <h2 class="td-h2">Your two accounts</h2>
+      <p class="td-sub">The self-directed Roth is where you pick your own investments. Fidelity Go is the managed one your weekly deposits land in.</p>
+      <div class="td-grid2" data-draw="r-accts"></div>
+    </section>
+
+    <section id="roth-alloc">
+      <h2 class="td-h2">Where your money is</h2>
+      <p class="td-sub">Each holding's current value. Point at a bar for its share of the total.</p>
+      <div class="td-chart" data-draw="r-alloc" style="min-height:0"></div>
+    </section>
+
+    <section id="roth-holdings-sec">
+      <h2 class="td-h2">Holdings</h2>
+      <div class="td-scroll">
+        <table class="td-table">
+          <thead><tr><th>Holding</th><th>Account</th><th class="r">Shares</th><th class="r">Price</th><th class="r">Value</th><th class="r">Paid</th><th class="r">Gain</th></tr></thead>
+          <tbody data-draw="r-hold"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roth-curve">
+      <h2 class="td-h2">Value over time</h2>
+      <p class="td-sub">Both accounts combined, one point per update.</p>
+      <div class="td-chart" data-draw="r-curve"></div>
+    </section>
+
+    <section id="roth-activity">
+      <h2 class="td-h2">Recent deposits, transfers and buys</h2>
+      <div class="td-scroll">
+        <table class="td-table">
+          <thead><tr><th>Date</th><th>Account</th><th>What happened</th><th class="r">Amount</th></tr></thead>
+          <tbody data-draw="r-act"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="td-pane" id="proj" role="tabpanel" aria-labelledby="tab-proj" hidden>
+    <section id="proj-head">
+      <h2 class="td-h2">Projection to 80</h2>
+      <p class="td-lede">If you keep putting in <b data-draw="p-wk">—</b> a week and it grows about <b data-draw="p-rt">—</b> a year, your Roth could be worth about <b data-draw="p-80">—</b> when you turn 80. Of that, <b data-draw="p-in">—</b> is money you put in, and <b data-draw="p-gr">—</b> is growth.</p>
+      <p class="td-disc">This is a projection, not a promise. Real markets jump around a lot, and some years go down. The growth rate is meant as an average after inflation, so the dollar amounts are roughly in today's money. It starts from your real Roth balance and assumes you don't take anything out. It isn't financial advice.</p>
+    </section>
+
+    <section id="proj-controls" class="td-card">
+      <div class="td-ctl">
+        <label for="p-weekly-in">Weekly deposit <b data-draw="p-wk2">—</b> <span class="td-note">(<span data-draw="p-yr">—</span> a year)</span></label>
+        <input id="p-weekly-in" class="td-range" type="range" min="0" max="144" step="1" value="50">
+      </div>
+      <div class="td-ctl">
+        <label for="p-rate-in">Average growth per year <b data-draw="p-rt2">—</b></label>
+        <input id="p-rate-in" class="td-range" type="range" min="3" max="10" step="0.5" value="7">
+      </div>
+      <p class="td-note">The most you can put in a Roth IRA for 2026 is $7,500, about $144 a week. That limit usually goes up a little each year. You also can't put in more than you earn from work that year. <button type="button" class="td-reset" id="p-reset">Back to $50 a week and 7%</button></p>
+    </section>
+
+    <section id="proj-tiles">
+      <div class="td-grid">
+        <div class="td-card"><div class="td-k">At 80</div><div class="td-v" data-draw="p-k-80">—</div><div class="td-n">range <span data-draw="p-k-lo">—</span> to <span data-draw="p-k-hi">—</span></div></div>
+        <div class="td-card"><div class="td-k">At 60</div><div class="td-v" data-draw="p-k-60">—</div><div class="td-n">you can take Roth money out tax-free after 59½</div></div>
+        <div class="td-card"><div class="td-k">First $100,000</div><div class="td-v" data-draw="p-k-100k">—</div><div class="td-n">age you'd cross it</div></div>
+        <div class="td-card"><div class="td-k">First $1,000,000</div><div class="td-v" data-draw="p-k-1m">—</div><div class="td-n">age you'd cross it</div></div>
+      </div>
+    </section>
+
+    <section id="proj-chart-sec">
+      <h2 class="td-h2">From now to 80</h2>
+      <div class="td-legend"><span><i data-draw="p-leg"></i>Projected value</span><span><i style="border-color:var(--cds-chart-reference);border-top-style:dashed"></i>Money you put in</span><span>Shaded area: 2 points slower to 2 points faster growth</span></div>
+      <div class="td-chart" data-draw="p-chart"></div>
+    </section>
+
+    <section id="proj-miles">
+      <h2 class="td-h2">Checkpoints</h2>
+      <div class="td-scroll">
+        <table class="td-table">
+          <thead><tr><th>Age</th><th>Year</th><th class="r">You put in</th><th class="r">Projected value</th><th class="r">Slower growth</th><th class="r">Faster growth</th></tr></thead>
+          <tbody data-draw="p-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <div class="td-pane" id="news" role="tabpanel" aria-labelledby="tab-news" hidden>
+    <section id="news-head">
+      <h1 class="td-title">News</h1>
+      <p class="td-sub">Only what can move your markets: index futures, gold, the Fed and major economic data. Refreshes about 5:40 AM, 11:40 AM and 4:40 PM Mountain on weekdays. Last refresh: <span data-draw="news-upd">—</span></p>
+    </section>
+    <section id="news-upcoming">
+      <h2 class="td-h2">Coming up</h2>
+      <div class="td-news" data-draw="news-up"></div>
+    </section>
+    <section id="news-headlines">
+      <h2 class="td-h2">Headlines</h2>
+      <div class="td-news" data-draw="news-hl"></div>
+    </section>
+  </div>
+
+  <div class="td-pane" id="ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+    <section id="ai-head">
+      <h1 class="td-title">AI predictions</h1>
+      <p class="td-sub">Claude's read on where the market and a few stocks are likely to head, and why. Made <span data-draw="ai-made">—</span>.</p>
+      <p class="td-disc">These are educated guesses from news, earnings and price action, not financial advice. I'm not a licensed advisor, and I can't see live charts or order flow. "Confidence" is how strongly the evidence points one way, and low means it could easily go the other way. Treat these as ideas to check against your own setups.</p>
+    </section>
+    <section id="ai-market">
+      <h2 class="td-h2">Market read</h2>
+      <div class="td-news" data-draw="ai-mkt"></div>
+    </section>
+    <section id="ai-picks">
+      <h2 class="td-h2">Picks of the day</h2>
+      <div class="td-grid2" data-draw="ai-picks"></div>
+    </section>
+  </div>
+
+  <div class="td-pane" id="couch" role="tabpanel" aria-labelledby="tab-couch" hidden>
+    <section id="cp-head">
+      <h1 class="td-title">Couch Potato</h1>
+      <p class="td-lede">Since <b data-draw="cp-l-first">—</b>, your two bots are <b data-draw="cp-l-net">—</b> on the challenge across <b data-draw="cp-l-n">—</b> trades. They've won <b data-draw="cp-l-wr">—</b> of them, and <b data-draw="cp-l-gd">—</b> of <b data-draw="cp-l-d">—</b> trading days closed green.</p>
+      <p class="td-note">OTE v4 trades MNQ and the ORB bot trades MES live on your FundedNext 50K Flex challenge (account ending 95689) in NinjaTrader since Dec 13, on the March contracts, $300 risk per trade and the whole account stops for the day at −$500. P&amp;L is after fees. Last trade in the data: <span data-draw="cp-l-last">—</span>.</p>
+    </section>
+
+    <section id="cp-kpis">
+      <div class="td-grid">
+        <div class="td-card"><div class="td-k">Net P&amp;L</div><div class="td-v" data-draw="cp-k-net">—</div><div class="td-n">both bots, after fees</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" data-draw="cp-k-wr">—</div><div class="td-n"><span data-draw="cp-k-w">—</span> wins · <span data-draw="cp-k-l">—</span> losses</div></div>
+        <div class="td-card"><div class="td-k">Green days</div><div class="td-v"><span data-draw="cp-k-gd">—</span></div><div class="td-n">of <span data-draw="cp-k-d">—</span> days with a trade</div></div>
+        <div class="td-card"><div class="td-k">Average trade</div><div class="td-v" data-draw="cp-k-avg">—</div><div class="td-n">net P&amp;L ÷ trades</div></div>
+        <div class="td-card"><div class="td-k">Best day</div><div class="td-v" data-draw="cp-k-best">—</div><div class="td-n" data-draw="cp-k-bestd">—</div></div>
+        <div class="td-card"><div class="td-k">Worst day</div><div class="td-v" data-draw="cp-k-worst">—</div><div class="td-n" data-draw="cp-k-worstd">—</div></div>
+      </div>
+    </section>
+
+    <section id="cp-curve-sec">
+      <h2 class="td-h2">P&amp;L, day by day</h2>
+      <p class="td-sub">Line is the running total. Bars are each day's result, both bots together. Point at a day for details.</p>
+      <div class="td-chart" data-draw="cp-curve" style="min-height:260px"></div>
+    </section>
+
+    <section id="cp-bots-sec">
+      <h2 class="td-h2">The bots: live vs. backtest</h2>
+      <p class="td-sub">Each bot's live results next to its 12-month backtest (Dec 2025 to Nov 2026, after commissions and slippage).</p>
+      <div class="td-grid2" data-draw="cp-bots"></div>
+    </section>
+
+    <section id="cp-flex">
+      <h2 class="td-h2">FundedNext 50K Flex check</h2>
+      <p class="td-sub">Where your challenge stands, from the bots' trades after fees. Rules checked Nov 21, 2026; confirm them on FundedNext.</p>
+      <div class="td-grid2">
+        <div class="td-card td-acct">
+          <div class="td-acct-name">Step 1 · Pass the challenge</div>
+          <div class="td-row"><span>Profit toward target</span><span data-draw="cp-f-profit">—</span></div>
+          <div class="td-bar" data-draw="cp-f-bar1" role="img" aria-label="Progress to the profit target"></div>
+          <div class="td-note" data-draw="cp-f-left">—</div>
+          <div class="td-row"><span>Room before the $1,500 max loss</span><span data-draw="cp-f-room">—</span></div>
+          <div class="td-bar" data-draw="cp-f-bar2" role="img" aria-label="Room left before the max loss"></div>
+          <div class="td-note" data-draw="cp-f-roomnote">—</div>
+          <div class="td-row"><span>Best day vs. $1,000 consistency cap</span><span data-draw="cp-f-best">—</span></div>
+          <div class="td-bar" data-draw="cp-f-bar3" role="img" aria-label="Best day against the consistency cap"></div>
+          <div class="td-note">A day over $1,000 raises the target, so the challenge has no time limit but rewards steady days.</div>
+        </div>
+        <div class="td-card td-acct">
+          <div class="td-acct-name">Step 2 · Get paid (funded)</div>
+          <div class="td-row"><span>Benchmark days ($200+)</span><span data-draw="cp-f-bench">—</span></div>
+          <div class="td-bar" data-draw="cp-f-bar4" role="img" aria-label="Benchmark days toward a payout"></div>
+          <div class="td-row"><span>Cycle profit</span><span data-draw="cp-f-cycle">—</span></div>
+          <div class="td-note">You keep 95%. Each withdrawal can be up to half the profit, capped at $1,500 (minimum $250). Once funded there's no consistency rule or daily loss limit, but the $1,500 max loss still applies.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cp-plan" class="td-card">
+      <h2 class="td-h2">Game plan</h2>
+      <ol class="td-plan">
+        <li><b>Done:</b> paper test (Nov 16 – Dec 11), bought the 50K Flex (Nov 29), bots live on it in NinjaTrader from Dec 13 on the March contracts.</li>
+        <li><b>Keep $300 risk and the $500 account-wide daily stop</b> while the account is near its starting balance. The max loss is the real danger here: 5 straight losses ends the account.</li>
+        <li><b>Once the max loss locks at $50,100</b> (balance hits $51,600), there's more room to breathe. Only consider a bigger size after that.</li>
+        <li><b>Get paid</b> after 5 days of $200+ and $500 in the cycle. Withdraw, put part of it in savings, then add two Rapid Pro 50K accounts (5-account plan by mid-May 2027).</li>
+      </ol>
+    </section>
+
+    <section id="cp-trades-sec">
+      <h2 class="td-h2">Every trade</h2>
+      <p class="td-sub">Newest first. Times are New York time.</p>
+      <div class="td-scroll">
+        <table class="td-table">
+          <thead><tr><th>Day</th><th>Time</th><th>Bot</th><th>Side</th><th>Setup</th><th class="r">Qty</th><th class="r">Entry</th><th>Result</th><th class="r">P&amp;L</th></tr></thead>
+          <tbody data-draw="cp-trades"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cp-backtest">
+      <h2 class="td-h2">Backtest: the full year</h2>
+      <p class="td-sub">Both bots on one account with the $500 daily risk budget, Dec 1, 2025 to Nov 10, 2026, $300 max risk.</p>
+      <div class="td-grid">
+        <div class="td-card"><div class="td-k">Net P&amp;L</div><div class="td-v td-ok" data-draw="cp-b-net">—</div><div class="td-n"><span data-draw="cp-b-n">—</span> trades</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" data-draw="cp-b-wr">—</div><div class="td-n">profit factor <span data-draw="cp-b-pf">—</span></div></div>
+        <div class="td-card"><div class="td-k">Max drawdown</div><div class="td-v" data-draw="cp-b-dd">—</div><div class="td-n">worst day about −$497</div></div>
+      </div>
+      <div class="td-legend" data-draw="cp-bt-leg" style="margin-top:var(--cds-gap-md)"></div>
+      <div class="td-chart" data-draw="cp-bt-chart" style="min-height:280px"></div>
+      <p class="td-disc">Backtests usually look better than live trading, and some filters were picked using these same 12 months. The Jul–Nov half is the fairer guide: OTE v4 won 71.4% with a profit factor of 3.7, MES won 66.7% at 1.8. A few days of live trades is too few to judge a win rate.</p>
+    </section>
+  </div>
+</div>
+</div>
+
+<button id="ai-fab" type="button" aria-label="Open your AI assistant" aria-expanded="false" aria-controls="ai-panel">
+  <span class="pt-pond" aria-hidden="true">
+    <svg class="pt" viewBox="0 0 84 84">
+      <g class="pt-think">
+        <circle cx="59" cy="37" r="1.6"/><circle cx="63.5" cy="30.5" r="2.2"/><circle cx="68.5" cy="23.5" r="3"/>
+      </g>
+      <g class="pt-spark">
+        <path d="M14 38 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4z"/>
+        <path d="M70 46 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1z"/>
+        <path d="M66 22 l.8 2 2 .8 -2 .8 -.8 2 -.8 -2 -2 -.8 2 -.8z"/>
+      </g>
+      <g class="pt-body">
+        <g class="pt-hands">
+          <ellipse class="pt-hand pt-hand-l" cx="15" cy="78" rx="5.5" ry="4.5"/>
+          <ellipse class="pt-hand pt-hand-r" cx="69" cy="78" rx="5.5" ry="4.5"/>
+        </g>
+        <path class="pt-skin" d="M12 88 C10 64 20 42 41 41 C63 40 74 60 72 88 Z"/>
+        <ellipse cx="32" cy="52" rx="9" ry="5" fill="#e9bd80" opacity=".55"/>
+        <g fill="#8a5a24" opacity=".7"><circle cx="22" cy="74" r="1.3"/><circle cx="62" cy="71" r="1.2"/><circle cx="57" cy="50" r="1"/><circle cx="25" cy="60" r=".9"/></g>
+        <ellipse class="pt-cheek" cx="27" cy="69" rx="4.4" ry="2.6"/><ellipse class="pt-cheek" cx="57" cy="69" rx="4.4" ry="2.6"/>
+        <g class="pt-brows" fill="none" stroke="#6b4019" stroke-width="1.8" stroke-linecap="round">
+          <path class="pt-brow-l" d="M30 51.5 Q34 49.5 38 51"/><path class="pt-brow-r" d="M46 51 Q50 49.5 54 51.5"/>
+        </g>
+        <g class="pt-eyes">
+          <ellipse cx="34.5" cy="59" rx="5" ry="5.8" fill="#fff"/><ellipse cx="49.5" cy="59" rx="5" ry="5.8" fill="#fff"/>
+          <g class="pt-pupil"><circle cx="34.5" cy="59.6" r="2.7" fill="#1b1410"/><circle cx="35.5" cy="58.4" r=".9" fill="#fff"/></g>
+          <g class="pt-pupil"><circle cx="49.5" cy="59.6" r="2.7" fill="#1b1410"/><circle cx="50.5" cy="58.4" r=".9" fill="#fff"/></g>
+        </g>
+        <g class="pt-mouths" fill="none" stroke="#4a2c12" stroke-width="1.9" stroke-linecap="round">
+          <path class="m-smile" d="M37 69.5 Q42 74 47 69.5"/>
+          <path class="m-grin" d="M35.5 68.5 Q42 79 48.5 68.5 Z" fill="#5a2a14" stroke-linejoin="round"/>
+          <path class="m-think" d="M38 71.5 Q41 70 46 72"/>
+        </g>
+      </g>
+    </svg>
+  </span>
+  <svg class="pt-bulb" viewBox="0 0 40 48" aria-hidden="true">
+    <g class="pt-rays" stroke="#ffd84d" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v5M6 9l3.5 3.5M34 9l-3.5 3.5M2 22h5M38 22h-5"/></g>
+    <path d="M20 12c-6.6 0-11 4.8-11 10.4 0 3.9 2.1 6.2 3.9 8.1 1.3 1.4 2.1 2.7 2.1 4.5h10c0-1.8.8-3.1 2.1-4.5 1.8-1.9 3.9-4.2 3.9-8.1C31 16.8 26.6 12 20 12z" fill="#ffe066" stroke="#e0a800" stroke-width="1.4"/>
+    <path d="M15.5 37h9M16 40.5h8" stroke="#9a8f7a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M17 43.5h6" stroke="#9a8f7a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M15 22c0-2.8 2.2-5 5-5" fill="none" stroke="#fff8c9" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</button>
+<section id="ai-panel" role="dialog" aria-label="AI assistant" hidden>
+  <div class="ai-head">
+    <div><div class="ai-name">AI assistant</div><div class="ai-sub">Knows your dashboard numbers</div></div>
+    <button id="ai-clear" type="button">New chat</button>
+    <button id="ai-close" type="button" aria-label="Close chat">✕</button>
+  </div>
+  <div id="ai-log" aria-live="polite"></div>
+  <form id="ai-form">
+    <textarea id="ai-in" rows="1" placeholder="Ask about your trading, Roth, news…" aria-label="Message"></textarea>
+    <button id="ai-send" type="submit">Send</button>
+  </form>
+</section>
+
+<script src="dash-shim.js"></script>
+<script src="dashboard.js"></script>
+<script src="trades.js"></script>
+<script src="couch.js"></script>
+<script src="potato.js"></script>
+<script src="chat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
