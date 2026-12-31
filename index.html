@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="dash.css">
 <link rel="stylesheet" href="chat.css">
 <link rel="stylesheet" href="trading.css">
+<link rel="stylesheet" href="nerd.css">
 <script src="d3.min.js"></script>
 <style>.td-main-tabs{align-items:center}.td-install{margin-left:auto;font:inherit;font-size:13px;font-weight:600;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}.td-install:hover{border-color:var(--color-fg-muted)}</style>
 <style>
@@ -55,8 +56,7 @@ html:not(.cp-open) #site{visibility:hidden}
   <div class="td-tabs td-main-tabs" role="tablist" aria-label="Sections">
     <button class="td-tab" role="tab" id="tab-trading" aria-controls="trading" aria-selected="true" data-group="main" data-tab="trading">Trading</button>
     <button class="td-tab" role="tab" id="tab-roth" aria-controls="roth" aria-selected="false" data-group="main" data-tab="roth">Roth IRA</button>
-    <button class="td-tab" role="tab" id="tab-news" aria-controls="news" aria-selected="false" data-group="main" data-tab="news">News</button>
-    <button class="td-tab" role="tab" id="tab-ai" aria-controls="ai" aria-selected="false" data-group="main" data-tab="ai">AI predictions</button>
+    <button class="td-tab" role="tab" id="tab-news" aria-controls="news" aria-selected="false" data-group="main" data-tab="news">Nerd Alert</button>
     <button class="td-tab" role="tab" id="tab-couch" aria-controls="couch" aria-selected="false" data-group="main" data-tab="couch">Couch Potato</button>
     <span id="cp-asof"></span>
   </div>
@@ -358,39 +358,122 @@ html:not(.cp-open) #site{visibility:hidden}
   </div>
 
   <div class="td-pane" id="news" role="tabpanel" aria-labelledby="tab-news" hidden>
-    <section id="news-head">
-      <h1 class="td-title">News</h1>
-      <p class="td-sub">Only what can move your markets: index futures, gold, the Fed and major economic data. Refreshes about 5:40 AM, 11:40 AM and 4:40 PM Mountain on weekdays. Last refresh: <span data-draw="news-upd">—</span></p>
+    <div class="na-top">
+      <section class="na-call">
+        <div class="na-id">
+          <svg viewBox="8 34 68 54" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="M12 88 C10 64 20 42 41 41 C63 40 74 60 72 88 Z" fill="#c9944f" stroke="#8a5a24" stroke-width="1.4"/>
+            <ellipse cx="32" cy="48" rx="9" ry="4" fill="#e9bd80" opacity=".55"/>
+            <g fill="#8a5a24" opacity=".7"><circle cx="20" cy="76" r="1.3"/><circle cx="64" cy="73" r="1.2"/><circle cx="57" cy="49" r="1"/></g>
+            <g fill="#fff"><circle cx="32" cy="60" r="8.6"/><circle cx="52" cy="60" r="8.6"/></g>
+            <g fill="#1b1410"><circle cx="33.5" cy="60.5" r="3.1"/><circle cx="50.5" cy="60.5" r="3.1"/></g>
+            <g fill="#fff"><circle cx="34.6" cy="59.2" r="1"/><circle cx="51.6" cy="59.2" r="1"/></g>
+            <g fill="none" stroke="#1b1410" stroke-width="2.4"><circle cx="32" cy="60" r="8.6"/><circle cx="52" cy="60" r="8.6"/><path d="M40.4 58.6 Q42 57.2 43.6 58.6M23.6 58.5 L15.6 56.5M60.4 58.5 L68.6 56.5"/></g>
+            <rect x="40" y="56.4" width="4" height="4.6" rx=".8" fill="#fff" stroke="#cfc8bd" stroke-width=".4"/>
+            <path d="M35 74 Q42 80 49 74 Z" fill="#4a2c12"/><path d="M39.6 75.2h2.2v2h-2.2zM42.3 75.2h2.2v2h-2.2z" fill="#fff"/>
+          </svg>
+          <div>
+            <h1>Nerd Alert</h1>
+            <p>News <span data-draw="na-upd">—</span><br>AI call <span data-draw="na-made">—</span></p>
+          </div>
+        </div>
+        <div data-draw="na-call"></div>
+      </section>
+      <section class="na-cal" aria-label="Coming up">
+        <div class="na-next" data-draw="na-next"></div>
+        <div data-draw="na-cal"></div>
+        <div class="na-muted" style="margin-top:auto;padding-top:10px"><span class="na-dot hi" style="display:inline-block;margin-right:6px"></span>High impact. Times are Mountain.</div>
+      </section>
+    </div>
+    <section>
+      <div class="na-bar"><h2>AI picks of the day</h2></div>
+      <div class="na-picks" data-draw="na-picks"></div>
+      <p class="na-disc">Claude's educated guesses from news, earnings and price action, not financial advice. I'm not a licensed advisor and can't see live charts or order flow. Low confidence means it could easily go the other way, so check these against your own setups.</p>
     </section>
-    <section id="news-upcoming">
-      <h2 class="td-h2">Coming up</h2>
-      <div class="td-news" data-draw="news-up"></div>
-    </section>
-    <section id="news-headlines">
-      <h2 class="td-h2">Headlines</h2>
-      <div class="td-news" data-draw="news-hl"></div>
-    </section>
-  </div>
-
-  <div class="td-pane" id="ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
-    <section id="ai-head">
-      <h1 class="td-title">AI predictions</h1>
-      <p class="td-sub">Claude's read on where the market and a few stocks are likely to head, and why. Made <span data-draw="ai-made">—</span>.</p>
-      <p class="td-disc">These are educated guesses from news, earnings and price action, not financial advice. I'm not a licensed advisor, and I can't see live charts or order flow. "Confidence" is how strongly the evidence points one way, and low means it could easily go the other way. Treat these as ideas to check against your own setups.</p>
-    </section>
-    <section id="ai-market">
-      <h2 class="td-h2">Market read</h2>
-      <div class="td-news" data-draw="ai-mkt"></div>
-    </section>
-    <section id="ai-picks">
-      <h2 class="td-h2">Picks of the day</h2>
-      <div class="td-grid2" data-draw="ai-picks"></div>
+    <section>
+      <div class="na-bar"><h2>Headlines that move your markets</h2><div class="na-chips" id="na-chips" role="group" aria-label="Filter headlines"></div></div>
+      <div class="na-news" data-draw="na-news"></div>
     </section>
   </div>
 
   <div class="td-pane" id="couch" role="tabpanel" aria-labelledby="tab-couch" hidden>
+  <header id="cp-top">
+    <h1 class="td-title">Couch Potato</h1>
+  </header>
+
+  <div class="td-tabs" role="tablist" aria-label="Couch Potato views">
+    <button class="td-tab" role="tab" id="tab-cpcal" aria-controls="cpcal" aria-selected="true" data-group="couch" data-tab="cpcal">P&amp;L calendar</button>
+    <button class="td-tab" role="tab" id="tab-cpall" aria-controls="cpall" aria-selected="false" data-group="couch" data-tab="cpall">All time</button>
+    <button class="td-tab" role="tab" id="tab-cpchal" aria-controls="cpchal" aria-selected="false" data-group="couch" data-tab="cpchal">Challenge</button>
+  </div>
+
+  <div class="td-pane" id="cpcal" role="tabpanel" aria-labelledby="tab-cpcal">
+    <div class="tj-stage">
+    <div class="tj-month" id="cpc-month">
+      <div class="tj-monthbar">
+        <div class="tj-monthnav">
+          <button type="button" class="tj-icon" id="cpc-prev" aria-label="Previous month">‹</button>
+          <h2 class="tj-monthname" id="cpc-name">—</h2>
+          <button type="button" class="tj-icon" id="cpc-next" aria-label="Next month">›</button>
+          <button type="button" class="tj-btn tj-btn-ghost tj-today" id="cpc-today">Today</button>
+        </div>
+      </div>
+      <div class="tj-mlayout">
+      <div class="tj-mleft">
+        <div class="tj-cal" id="cpc-cal" role="grid" aria-label="Bot trading calendar"></div>
+        <p class="td-note tj-calnote">Tap any day to see its trades. Each dot is a trade — green won, red lost. P&amp;L is after fees.</p>
+      </div>
+      <div class="tj-mright">
+      <div class="td-grid tj-mstats">
+        <div class="td-card"><div class="td-k">Month P&amp;L</div><div class="td-v" id="cpc-net">—</div><div class="td-n" id="cpc-n">—</div></div>
+        <div class="td-card"><div class="td-k">Green days</div><div class="td-v" id="cpc-days">—</div><div class="td-n" id="cpc-daysn">—</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" id="cpc-rate">—</div><div class="td-n" id="cpc-wl">—</div></div>
+        <div class="td-card"><div class="td-k">Profit factor</div><div class="td-v" id="cpc-pf">—</div><div class="td-n">wins ÷ losses $</div></div>
+        <div class="td-card"><div class="td-k">Avg win / loss</div><div class="td-v" id="cpc-aw">—</div><div class="td-n">loss <span id="cpc-al">—</span> · <span id="cpc-rr">—</span></div></div>
+        <div class="td-card"><div class="td-k">Avg trade</div><div class="td-v" id="cpc-exp">—</div><div class="td-n" id="cpc-ppd">—</div></div>
+      </div>
+      <section class="tj-monthchart">
+        <div class="tj-sechead"><h2 class="td-h2">P&amp;L this month</h2></div>
+        <div class="td-chart tj-chart" id="cpc-chart"></div>
+      </section>
+      <section id="cpc-bots-sec" hidden>
+        <h2 class="td-h2">By bot this month</h2>
+        <div class="td-scroll"><table class="td-table"><thead><tr><th>Bot</th><th class="r">Trades</th><th class="r">Win rate</th><th class="r">Net</th><th class="r">Avg trade</th></tr></thead><tbody id="cpc-bots"></tbody></table></div>
+      </section>
+      </div>
+      </div>
+    </div>
+
+    <div class="tj-day" id="cpc-day" hidden>
+      <div class="tj-daybar">
+        <button type="button" class="tj-btn tj-btn-ghost" id="cpd-back">‹ <span id="cpd-back-lbl">Calendar</span></button>
+        <div class="tj-daynav">
+          <button type="button" class="tj-icon" id="cpd-prev" aria-label="Previous day">‹</button>
+          <button type="button" class="tj-icon" id="cpd-next" aria-label="Next day">›</button>
+        </div>
+      </div>
+      <header class="tj-dayhead">
+        <div><div class="td-k" id="cpd-dow">—</div><h2 class="tj-daytitle" id="cpd-title">—</h2></div>
+        <div class="tj-daynet"><div class="td-v" id="cpd-net">—</div><div class="td-n" id="cpd-sub">—</div></div>
+      </header>
+      <div class="td-grid tj-dstats">
+        <div class="td-card"><div class="td-k">Trades</div><div class="td-v" id="cpd-n">—</div><div class="td-n" id="cpd-wl">—</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" id="cpd-rate">—</div><div class="td-n" id="cpd-pf">—</div></div>
+        <div class="td-card"><div class="td-k">Best trade</div><div class="td-v" id="cpd-best">—</div><div class="td-n" id="cpd-bestn">—</div></div>
+        <div class="td-card"><div class="td-k">Worst trade</div><div class="td-v" id="cpd-worst">—</div><div class="td-n" id="cpd-worstn">—</div></div>
+      </div>
+      <section>
+        <h2 class="td-h2">Trades this day</h2>
+        <div class="tj-empty" id="cpd-empty">The bots took no trades this day.</div>
+        <div class="td-scroll cp-daytable" id="cpd-scroll" hidden><table class="td-table"><thead><tr><th>In</th><th>Out</th><th>Bot</th><th>Side</th><th>Setup</th><th class="r">Qty</th><th class="r">Entry</th><th class="r">Exit</th><th>Result</th><th class="r">Fees</th><th class="r">P&amp;L</th></tr></thead><tbody id="cpd-rows"></tbody></table></div>
+      </section>
+      <p class="td-note" id="cpd-note">Times are New York time. P&amp;L is after fees.</p>
+    </div>
+    </div>
+  </div>
+
+  <div class="td-pane" id="cpall" role="tabpanel" aria-labelledby="tab-cpall" hidden>
     <section id="cp-head">
-      <h1 class="td-title">Couch Potato</h1>
       <p class="td-lede">Since <b data-draw="cp-l-first">—</b>, your two bots are <b data-draw="cp-l-net">—</b> on the challenge across <b data-draw="cp-l-n">—</b> trades. They've won <b data-draw="cp-l-wr">—</b> of them, and <b data-draw="cp-l-gd">—</b> of <b data-draw="cp-l-d">—</b> trading days closed green.</p>
       <p class="td-note">OTE v4 trades MNQ and the ORB bot trades MES live on your FundedNext 50K Flex challenge (account ending 95689) in NinjaTrader since Dec 13, on the March contracts, $300 risk per trade and the whole account stops for the day at −$500. P&amp;L is after fees. Last trade in the data: <span data-draw="cp-l-last">—</span>.</p>
     </section>
@@ -418,6 +501,32 @@ html:not(.cp-open) #site{visibility:hidden}
       <div class="td-grid2" data-draw="cp-bots"></div>
     </section>
 
+    <section id="cp-trades-sec">
+      <h2 class="td-h2">Every trade</h2>
+      <p class="td-sub">Newest first. Times are New York time.</p>
+      <div class="td-scroll">
+        <table class="td-table">
+          <thead><tr><th>Day</th><th>Time</th><th>Bot</th><th>Side</th><th>Setup</th><th class="r">Qty</th><th class="r">Entry</th><th>Result</th><th class="r">P&amp;L</th></tr></thead>
+          <tbody data-draw="cp-trades"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cp-backtest">
+      <h2 class="td-h2">Backtest: the full year</h2>
+      <p class="td-sub">Both bots on one account with the $500 daily risk budget, Dec 1, 2025 to Nov 10, 2026, $300 max risk.</p>
+      <div class="td-grid">
+        <div class="td-card"><div class="td-k">Net P&amp;L</div><div class="td-v td-ok" data-draw="cp-b-net">—</div><div class="td-n"><span data-draw="cp-b-n">—</span> trades</div></div>
+        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" data-draw="cp-b-wr">—</div><div class="td-n">profit factor <span data-draw="cp-b-pf">—</span></div></div>
+        <div class="td-card"><div class="td-k">Max drawdown</div><div class="td-v" data-draw="cp-b-dd">—</div><div class="td-n">worst day about −$497</div></div>
+      </div>
+      <div class="td-legend" data-draw="cp-bt-leg" style="margin-top:var(--cds-gap-md)"></div>
+      <div class="td-chart" data-draw="cp-bt-chart" style="min-height:280px"></div>
+      <p class="td-disc">Backtests usually look better than live trading, and some filters were picked using these same 12 months. The Jul–Nov half is the fairer guide: OTE v4 won 71.4% with a profit factor of 3.7, MES won 66.7% at 1.8. A few days of live trades is too few to judge a win rate.</p>
+    </section>
+  </div>
+
+  <div class="td-pane" id="cpchal" role="tabpanel" aria-labelledby="tab-cpchal" hidden>
     <section id="cp-flex">
       <h2 class="td-h2">FundedNext 50K Flex check</h2>
       <p class="td-sub">Where your challenge stands, from the bots' trades after fees. Rules checked Nov 21, 2026; confirm them on FundedNext.</p>
@@ -453,30 +562,7 @@ html:not(.cp-open) #site{visibility:hidden}
         <li><b>Get paid</b> after 5 days of $200+ and $500 in the cycle. Withdraw, put part of it in savings, then add two Rapid Pro 50K accounts (5-account plan by mid-May 2027).</li>
       </ol>
     </section>
-
-    <section id="cp-trades-sec">
-      <h2 class="td-h2">Every trade</h2>
-      <p class="td-sub">Newest first. Times are New York time.</p>
-      <div class="td-scroll">
-        <table class="td-table">
-          <thead><tr><th>Day</th><th>Time</th><th>Bot</th><th>Side</th><th>Setup</th><th class="r">Qty</th><th class="r">Entry</th><th>Result</th><th class="r">P&amp;L</th></tr></thead>
-          <tbody data-draw="cp-trades"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="cp-backtest">
-      <h2 class="td-h2">Backtest: the full year</h2>
-      <p class="td-sub">Both bots on one account with the $500 daily risk budget, Dec 1, 2025 to Nov 10, 2026, $300 max risk.</p>
-      <div class="td-grid">
-        <div class="td-card"><div class="td-k">Net P&amp;L</div><div class="td-v td-ok" data-draw="cp-b-net">—</div><div class="td-n"><span data-draw="cp-b-n">—</span> trades</div></div>
-        <div class="td-card"><div class="td-k">Win rate</div><div class="td-v" data-draw="cp-b-wr">—</div><div class="td-n">profit factor <span data-draw="cp-b-pf">—</span></div></div>
-        <div class="td-card"><div class="td-k">Max drawdown</div><div class="td-v" data-draw="cp-b-dd">—</div><div class="td-n">worst day about −$497</div></div>
-      </div>
-      <div class="td-legend" data-draw="cp-bt-leg" style="margin-top:var(--cds-gap-md)"></div>
-      <div class="td-chart" data-draw="cp-bt-chart" style="min-height:280px"></div>
-      <p class="td-disc">Backtests usually look better than live trading, and some filters were picked using these same 12 months. The Jul–Nov half is the fairer guide: OTE v4 won 71.4% with a profit factor of 3.7, MES won 66.7% at 1.8. A few days of live trades is too few to judge a win rate.</p>
-    </section>
+  </div>
   </div>
 </div>
 </div>
@@ -540,8 +626,10 @@ html:not(.cp-open) #site{visibility:hidden}
 
 <script src="dash-shim.js"></script>
 <script src="dashboard.js"></script>
+<script src="nerd.js"></script>
 <script src="trades.js"></script>
 <script src="couch.js"></script>
+<script src="couch-cal.js"></script>
 <script src="potato.js"></script>
 <script src="chat.js"></script>
 <script src="app.js"></script>

@@ -2,7 +2,7 @@
 {
 // FundedNext 50K Flex rules (checked Nov 21, 2026), the plan these bots are aimed at
 const CP_FLEX = {target: 2500, maxLoss: 1500, lockAt: 100, cap: 1000, bench: 200, benchDays: 5, cycleMin: 500};
-const cpSign = (v) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '-' : '') + '$' + d3.format(',.2~f')(Math.abs(v));
+const cpSign = (v) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '-' : '') + '$' + d3.format(Number.isInteger(v) ? ',.0f' : ',.2f')(Math.abs(v));
 const cpMoney = (v) => v == null || isNaN(v) ? '—' : (v < 0 ? '-$' : '$') + d3.format(',.0f')(Math.abs(v));
 const cpCls = (v) => v > 0 ? 'td-ok' : v < 0 ? 'td-bad' : null;
 const cpBotName = (b) => b === 'MNQ' ? 'OTE v4 · MNQ' : b === 'MES' ? 'ORB · MES' : b;

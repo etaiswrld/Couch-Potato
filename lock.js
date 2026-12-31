@@ -14,14 +14,27 @@
     return crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256'}, base, 256);
   }
   async function decrypt(blob, raw) {
+    if (blob.v === 2) {
+      const outer = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      const pk8 = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(blob.keys.iv)}, outer, b64(blob.keys.priv));
+      const priv = await crypto.subtle.importKey('pkcs8', pk8, {name: 'RSA-OAEP', hash: 'SHA-256'}, false, ['decrypt']);
+      raw = await crypto.subtle.decrypt({name: 'RSA-OAEP'}, priv, b64(blob.ek));
+    }
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(blob.iv)}, key, b64(blob.ct));
     return JSON.parse(new TextDecoder().decode(plain));
   }
-  async function fetchBlob() {
-    const r = await fetch('data.enc.json?t=' + Date.now(), {cache: 'no-store'});
+  async function getJson(name) {
+    const r = await fetch(name + '?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
+  }
+  /* v1: the data is locked with the password's key directly.
+     v2: the data is locked to key.json's public key; the password's key opens the private half. */
+  async function fetchBlob() {
+    const blob = await getJson('data.enc.json');
+    if (blob.v === 2) { blob.keys = await getJson('key.json'); blob.salt = blob.keys.salt; }
+    return blob;
   }
 
   /* read-only stand-in for claude.use('db') */

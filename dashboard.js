@@ -337,94 +337,8 @@ dash.draw('ev-table', (tb) => {
   });
 });
 
-/* ---------- news ---------- */
-const mtTime = (iso) => { const t = new Date(iso); return isNaN(t) ? '—' : t.toLocaleString('en-US', {timeZone: 'America/Denver', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' MT'; };
-dash.calc('newsupd', {
-  inputs: ['news'],
-  fn: (news) => news.length ? [{fetched_at: d3.max(news, (r) => r.fetched_at)}] : []
-});
-dash.draw('news-upd', (el) => {
-  const s = dash.data('newsupd');
-  if (s.status !== 'ok' || !s.data.length) { tdSet(el, '—'); return; }
-  tdSet(el, mtTime(s.data[0].fetched_at));
-});
-
-const okUrl = (u) => typeof u === 'string' && /^https?:\/\//.test(u);
-function tdNewsItem(parent, r) {
-  const card = d3.select(parent).append('article').attr('class', 'td-item');
-  const top = card.append('div').attr('class', 'td-item-top');
-  top.append('span').text(TD.day(r.date) + (r.time_mt ? ' · ' + r.time_mt + ' MT' : ''));
-  const hi = r.impact === 'high';
-  top.append('span').attr('class', 'td-badge ' + (hi ? 'td-bad' : 'td-warn')).text(hi ? 'High impact' : 'Worth knowing');
-  if (r.tags) top.append('span').text(r.tags);
-  card.append('div').attr('class', 'td-item-title').text(r.title);
-  if (r.summary) card.append('div').text(r.summary);
-  if (r.why) { const w = card.append('div').attr('class', 'td-item-why'); w.append('b').text('Why it matters: '); w.append('span').text(r.why); }
-  if (r.source) {
-    const src = card.append('div').attr('class', 'td-note');
-    if (okUrl(r.url)) src.append('a').attr('href', r.url).attr('target', '_blank').attr('rel', 'noopener').text('Source: ' + r.source);
-    else src.text('Source: ' + r.source);
-  }
-}
-function tdNewsList(name, pick, empty) {
-  dash.draw(name, (el) => {
-    const s = dash.data('news');
-    el.replaceChildren();
-    if (s.status === 'error') { el.textContent = 'News failed to load.'; return; }
-    if (s.status !== 'ok') return;
-    const today = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Denver'});
-    const rows = pick(s.data, today);
-    if (!rows.length) { const p = document.createElement('p'); p.className = 'td-note'; p.textContent = empty; el.append(p); return; }
-    rows.forEach((r) => tdNewsItem(el, r));
-  });
-}
-tdNewsList('news-up', (rows, today) => rows.filter((r) => r.kind === 'upcoming' && r.date >= today).sort((a, b) => d3.ascending(a.date, b.date)).slice(0, 8), 'Nothing major scheduled right now.');
-tdNewsList('news-hl', (rows) => rows.filter((r) => r.kind !== 'upcoming').sort((a, b) => d3.descending(a.date, b.date) || d3.descending(a.impact === 'high', b.impact === 'high')).slice(0, 12), 'No major headlines right now.');
-
-/* ---------- AI predictions ---------- */
-const tdLeanCls = (l) => l === 'Bullish' ? 'td-ok' : l === 'Bearish' ? 'td-bad' : 'td-warn';
-const tdLatestAi = (rows) => { const d = d3.max(rows, (r) => r.date); return rows.filter((r) => r.date === d); };
-window.tdLatestAi = tdLatestAi;
-dash.draw('ai-made', (el) => {
-  const s = dash.data('ai');
-  if (s.status !== 'ok' || !s.data.length) { tdSet(el, '—'); return; }
-  tdSet(el, mtTime(d3.max(s.data, (r) => r.made_at)));
-});
-function tdAiCard(parent, r, big) {
-  const card = d3.select(parent).append('article').attr('class', 'td-pick');
-  const h = card.append('div').attr('class', 'td-pick-h');
-  const name = h.append('div');
-  name.append('span').attr('class', 'td-tick').text(big ? r.company : r.ticker);
-  if (!big) name.append('span').attr('class', 'td-co').text(r.company);
-  const chips = h.append('div').attr('class', 'td-chips');
-  chips.append('span').attr('class', 'td-badge ' + tdLeanCls(r.lean)).text(r.lean);
-  chips.append('span').text(r.confidence + ' confidence');
-  card.append('div').attr('class', 'td-pick-head').text(r.headline);
-  const ul = card.append('ul');
-  [r.why1, r.why2, r.why3].filter(Boolean).forEach((w) => ul.append('li').text(w));
-  if (r.risk) { const d = card.append('div').attr('class', 'td-pick-sub'); d.append('b').text('What could prove me wrong: '); d.append('span').text(r.risk); }
-  if (r.watch) { const d = card.append('div').attr('class', 'td-pick-sub'); d.append('b').text('What to watch: '); d.append('span').text(r.watch); }
-  const foot = card.append('div').attr('class', 'td-note');
-  if (r.ref_price != null && r.ref_price !== '') foot.append('span').text('Reference: $' + d3.format(',.2f')(+r.ref_price) + ' (' + r.ref_label + ') · ');
-  if (okUrl(r.url)) foot.append('a').attr('href', r.url).attr('target', '_blank').attr('rel', 'noopener').text('Source: ' + r.source);
-  else if (r.source) foot.append('span').text('Source: ' + r.source);
-}
-dash.draw('ai-mkt', (el) => {
-  const s = dash.data('ai');
-  el.replaceChildren();
-  if (s.status === 'error') { el.textContent = 'Predictions failed to load.'; return; }
-  if (s.status !== 'ok') return;
-  tdLatestAi(s.data).filter((r) => r.kind === 'market').forEach((r) => tdAiCard(el, r, true));
-});
-dash.draw('ai-picks', (el) => {
-  const s = dash.data('ai');
-  el.replaceChildren();
-  if (s.status === 'error') { el.textContent = 'Predictions failed to load.'; return; }
-  if (s.status !== 'ok') return;
-  const picks = tdLatestAi(s.data).filter((r) => r.kind === 'pick').sort((a, b) => d3.ascending(+a.rank, +b.rank));
-  if (!picks.length) { const p = document.createElement('p'); p.className = 'td-note'; p.textContent = 'No picks for today yet.'; el.append(p); return; }
-  picks.forEach((r) => tdAiCard(el, r, false));
-});
+/* ---------- Nerd Alert (news + AI predictions) is drawn by nerd.js ---------- */
+window.tdLatestAi = (rows) => { const d = d3.max(rows, (r) => r.date); return rows.filter((r) => r.date === d); };
 
 /* ---------- Roth IRA ---------- */
 const RT = {
@@ -734,6 +648,7 @@ dash.draw('p-table', (tb) => {
 {
   const tabs = Array.from(document.querySelectorAll('#site .td-tab'));
   const show = (id, link) => {
+    if (id === 'ai') id = 'news'; // old AI predictions links
     const btn = tabs.find((b) => b.getAttribute('data-tab') === id);
     if (!btn) return false;
     const group = btn.getAttribute('data-group');

@@ -1,23 +1,23 @@
 /* Trading tab polish + trade journal */
-#trading{gap:var(--cds-gap-lg)}
-#trading > .td-tabs{border-bottom:0;gap:4px;padding:4px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;align-self:flex-start;max-width:100%}
-#trading > .td-tabs .td-tab{border:0;border-radius:8px;margin:0;padding:7px 14px;min-height:36px;transition:background .15s,color .15s}
-#trading > .td-tabs .td-tab:hover{color:var(--color-fg)}
-#trading > .td-tabs .td-tab[aria-selected="true"]{background:var(--color-fg);color:var(--color-bg)}
-#trading .td-pane{gap:clamp(20px,3vw,32px)}
-#trading .td-card{transition:border-color .15s;position:relative}
-#trading .td-grid .td-card:hover{border-color:var(--cds-chart-axis)}
-#trading .td-grid .td-card{padding:16px 18px}
-#trading .td-k{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
-#trading .td-lede{font-size:16px;max-width:68ch}
-#trading .td-h2{letter-spacing:-.01em}
-#trading .td-bigbar{height:14px;border-radius:7px}
-#trading .td-bigbar>div{border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--color-ok) 55%,transparent),var(--color-ok))!important;box-shadow:0 0 12px color-mix(in srgb,var(--color-ok) 35%,transparent)}
-#trading .td-bar>div{background:var(--color-ok)!important}
-#trading .td-chart{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px 8px 4px}
-#trading .td-table tbody tr:hover td{background:color-mix(in srgb,var(--color-fg) 3%,transparent)}
-#trading .td-scroll{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 8px}
-#trading .td-table tbody tr:last-child td{border-bottom:0}
+:is(#trading,#couch){gap:var(--cds-gap-lg)}
+:is(#trading,#couch) > .td-tabs{border-bottom:0;gap:4px;padding:4px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;align-self:flex-start;max-width:100%}
+:is(#trading,#couch) > .td-tabs .td-tab{border:0;border-radius:8px;margin:0;padding:7px 14px;min-height:36px;transition:background .15s,color .15s}
+:is(#trading,#couch) > .td-tabs .td-tab:hover{color:var(--color-fg)}
+:is(#trading,#couch) > .td-tabs .td-tab[aria-selected="true"]{background:var(--color-fg);color:var(--color-bg)}
+:is(#trading,#couch) .td-pane{gap:clamp(20px,3vw,32px)}
+:is(#trading,#couch) .td-card{transition:border-color .15s;position:relative}
+:is(#trading,#couch) .td-grid .td-card:hover{border-color:var(--cds-chart-axis)}
+:is(#trading,#couch) .td-grid .td-card{padding:16px 18px}
+:is(#trading,#couch) .td-k{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+:is(#trading,#couch) .td-lede{font-size:16px;max-width:68ch}
+:is(#trading,#couch) .td-h2{letter-spacing:-.01em}
+:is(#trading,#couch) .td-bigbar{height:14px;border-radius:7px}
+:is(#trading,#couch) .td-bigbar>div{border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--color-ok) 55%,transparent),var(--color-ok))!important;box-shadow:0 0 12px color-mix(in srgb,var(--color-ok) 35%,transparent)}
+:is(#trading,#couch) .td-bar>div{background:var(--color-ok)!important}
+:is(#trading,#couch) .td-chart{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px 8px 4px}
+:is(#trading,#couch) .td-table tbody tr:hover td{background:color-mix(in srgb,var(--color-fg) 3%,transparent)}
+:is(#trading,#couch) .td-scroll{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 8px}
+:is(#trading,#couch) .td-table tbody tr:last-child td{border-bottom:0}
 
 .tj-sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
 .tj-sechead .td-h2{margin:0}
@@ -260,6 +260,12 @@
 .tj-dots i{box-shadow:none}
 
 /* ===== one font across the whole Trading tab ===== */
-#trading,#trading *{font-family:var(--font-anthropic-sans)}
-#trading .td-title{font-weight:600;letter-spacing:-.02em}
-#trading .tj-monthname,#trading .tj-daytitle{font-weight:600;letter-spacing:-.015em}
+:is(#trading,#couch),:is(#trading,#couch) *{font-family:var(--font-anthropic-sans)}
+:is(#trading,#couch) .td-title{font-weight:600;letter-spacing:-.02em}
+:is(#trading,#couch) .tj-monthname,:is(#trading,#couch) .tj-daytitle{font-weight:600;letter-spacing:-.015em}
+
+/* ===== Couch Potato tab: day view ===== */
+#couch .cp-daytable .td-n{margin:0}
+#couch #cpd-note{margin:0}
+#couch .td-disc{margin-top:var(--cds-gap-md)}
+@media (max-width:520px){#couch .tj-mright .tj-mstats .td-card{padding:11px 10px}#couch .tj-mright .tj-mstats .td-card .td-v{font-size:17px}}
